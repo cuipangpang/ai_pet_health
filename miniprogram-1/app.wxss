@@ -1,0 +1,5 @@
+/* 全局样式 - 放在 app.wxss 中 */
+page { 
+  background: #f0f2f5; 
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Segoe UI, Arial, Roboto, 'PingFang SC', 'miui', 'Hiragino Sans GB', 'Microsoft Yahei', sans-serif; 
+}

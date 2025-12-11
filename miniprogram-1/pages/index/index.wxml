@@ -1,0 +1,226 @@
+<view class="container">
+  <!-- 顶部卡通插画区 -->
+  <view class="hero-section">
+    <view class="hero-icon">🏥</view>
+    <text class="hero-title">AI 全科宠物医院</text>
+    <text class="hero-subtitle">用爱守护每一个毛孩子</text>
+  </view>
+
+  <!-- 功能入口卡片 -->
+  <view class="feature-cards">
+    <!-- 对话翻译入口 -->
+    <view class="feature-card conversation-card" bindtap="goToConversation">
+      <view class="card-icon-wrapper conversation">
+        <text class="card-icon">🎙️</text>
+      </view>
+      <view class="card-content">
+        <text class="card-title">宠物对话翻译</text>
+        <text class="card-desc">听懂TA的每一句话</text>
+      </view>
+      <text class="card-arrow">→</text>
+    </view>
+
+    <!-- 音频诊断入口 -->
+    <view class="feature-card audio-card" bindtap="goToAudio">
+      <view class="card-icon-wrapper audio">
+        <text class="card-icon">🎤</text>
+      </view>
+      <view class="card-content">
+        <text class="card-title">宠物音频翻译</text>
+        <text class="card-desc">分析声音健康状态</text>
+      </view>
+      <text class="card-arrow">→</text>
+    </view>
+
+    <!-- 视觉诊断入口 -->
+    <view class="feature-card diagnosis-card" bindtap="toggleDiagnosis">
+      <view class="card-icon-wrapper diagnosis">
+        <text class="card-icon">📸</text>
+      </view>
+      <view class="card-content">
+        <text class="card-title">宠物拍照云翻译</text>
+        <text class="card-desc">智能识别健康问题</text>
+      </view>
+      <text class="card-arrow">{{showDiagnosis ? '▼' : '→'}}</text>
+    </view>
+  </view>
+
+  <!-- 诊断区域（可折叠） -->
+  <view class="diagnosis-section" wx:if="{{showDiagnosis}}">
+    <!-- 图片上传区 -->
+    <view class="upload-card" bindtap="chooseImage">
+      <block wx:if="{{imgSrc}}">
+        <image class="preview-img" src="{{imgSrc}}" mode="aspectFill"></image>
+        <view class="change-tip">点击更换图片</view>
+      </block>
+      <view class="upload-placeholder" wx:else>
+        <text class="upload-icon">📸</text>
+        <text class="upload-text">点击拍照/上传照片</text>
+      </view>
+    </view>
+
+    <!-- 科室选择 -->
+    <view class="department-section">
+      <text class="section-title">选择诊断科室</text>
+      <view class="department-grid">
+        <view 
+          wx:for="{{departments}}" 
+          wx:key="id"
+          class="department-item {{mode === item.id ? 'active' : ''}}"
+          bindtap="changeMode"
+          data-val="{{item.id}}"
+        >
+          <text class="dept-icon">{{item.icon}}</text>
+          <text class="dept-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 开始诊断按钮 -->
+    <button class="start-button" bindtap="startAnalyze" disabled="{{loading}}">
+      <text>{{loading ? 'AI分析中(约3s)...' : '开始诊断'}}</text>
+    </button>
+  </view>
+
+  <!-- 报告区域 -->
+  <view class="report-container" wx:if="{{hasReport}}">
+    <!-- 医疗诊断报告 -->
+    <block wx:if="{{report.diagnosis}}">
+      <view class="report-card primary-card">
+        <view class="card-header">
+          <text class="header-icon">🩺</text>
+          <text class="header-title">诊断结论</text>
+        </view>
+        <view class="diagnosis-result">{{report.diagnosis.primary}}</view>
+        <view class="result-meta">
+          <text class="confidence-badge">置信度: {{report.diagnosis.confidence}}</text>
+        </view>
+        <view class="reasoning-text">判断依据: {{report.diagnosis.reasoning}}</view>
+      </view>
+
+      <view class="report-card">
+        <view class="card-header">
+          <text class="header-icon">🔍</text>
+          <text class="header-title">症状分析</text>
+        </view>
+        <block wx:for="{{report.symptoms}}" wx:key="name">
+          <view class="symptom-row">
+            <view class="symptom-info">
+              <text class="symptom-name">{{item.name}}</text>
+              <text class="severity-tag" style="background: {{item.color}}">{{item.severity}}</text>
+            </view>
+            <view class="symptom-desc" wx:if="{{item.location}}">📍 {{item.location}}</view>
+            <view class="symptom-desc">{{item.description}}</view>
+          </view>
+        </block>
+        <view wx:if="{{report.symptoms.length === 0}}" class="empty-hint">
+          <text>✅ 未发现明显异常</text>
+        </view>
+      </view>
+
+      <view class="report-card">
+        <view class="card-header">
+          <text class="header-icon">💊</text>
+          <text class="header-title">医疗建议</text>
+        </view>
+        <view class="urgent-banner" wx:if="{{report.advice.urgency && report.advice.urgency.indexOf('紧急') !== -1}}">
+          ⚠️ 建议尽快就医
+        </view>
+        <view class="advice-block">
+          <text class="advice-label">🚑 行动建议</text>
+          <text class="advice-text">{{report.advice.action}}</text>
+        </view>
+        <view class="advice-block">
+          <text class="advice-label">🏠 居家护理</text>
+          <text class="advice-text">{{report.advice.care}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 品种鉴定报告 -->
+    <block wx:if="{{report.breed}}">
+      <view class="report-card primary-card">
+        <view class="card-header">
+          <text class="header-icon">🐕</text>
+          <text class="header-title">品种鉴定</text>
+        </view>
+        <view class="diagnosis-result">{{report.breed.name}}</view>
+        <view class="result-meta">
+          <text class="confidence-badge">相似度: {{report.breed.confidence}}</text>
+        </view>
+      </view>
+
+      <view class="report-card">
+        <view class="card-header">
+          <text class="header-icon">📝</text>
+          <text class="header-title">特征识别</text>
+        </view>
+        <view class="feature-list">
+          <text class="feature-item" wx:for="{{report.features}}" wx:key="*this">• {{item}}</text>
+        </view>
+      </view>
+
+      <view class="report-card">
+        <view class="card-header">
+          <text class="header-icon">📚</text>
+          <text class="header-title">品种百科</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">性格：</text>
+          <text class="info-value">{{report.info.personality}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">护理：</text>
+          <text class="info-value">{{report.info.care}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 情绪/行为分析报告 -->
+    <block wx:if="{{report.emotion || report.behavior}}">
+      <view class="report-card primary-card">
+        <view class="card-header">
+          <text class="header-icon">🧠</text>
+          <text class="header-title">心理分析</text>
+        </view>
+        <view class="diagnosis-result" wx:if="{{report.emotion}}">{{report.emotion}}</view>
+        <view class="diagnosis-result" wx:if="{{report.behavior}}">{{report.behavior}}</view>
+        <view class="reasoning-text" wx:if="{{report.translation}}">"{{report.translation}}"</view>
+        <view class="reasoning-text" wx:if="{{report.meaning}}">{{report.meaning}}</view>
+      </view>
+
+      <view class="report-card" wx:if="{{report.signals}}">
+        <view class="card-header">
+          <text class="header-icon">👀</text>
+          <text class="header-title">肢体信号</text>
+        </view>
+        <view class="feature-list">
+          <text class="feature-item" wx:for="{{report.signals}}" wx:key="*this">• {{item}}</text>
+        </view>
+      </view>
+
+      <view class="report-card">
+        <view class="card-header">
+          <text class="header-icon">💡</text>
+          <text class="header-title">互动建议</text>
+        </view>
+        <text class="advice-text">{{report.advice}}</text>
+      </view>
+    </block>
+
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="action-btn secondary" bindtap="resetAll">
+        <text>🔄 重新检测</text>
+      </button>
+      <button class="action-btn primary" bindtap="continueWithImage">
+        <text>📋 继续诊断</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 底部装饰 -->
+  <view class="footer-decoration">
+    <text class="paw-icon">🐾</text>
+  </view>
+</view>

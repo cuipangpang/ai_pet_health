@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/audio",
+    "pages/conversation"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#E3F2FD",
+    "navigationBarTitleText": "AI宠物医院",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#E3F2FD"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "networkTimeout": {
+    "uploadFile": 600000,
+    "request": 600000
+  },
+  "debug":true
+}

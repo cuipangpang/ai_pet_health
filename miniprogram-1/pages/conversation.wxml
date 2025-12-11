@@ -1,0 +1,110 @@
+<view class="container">
+  <!-- 顶部标题 -->
+  <view class="header">
+    <view class="header-content">
+      <text class="title">💬 宠物对话翻译</text>
+      <text class="subtitle">让爱跨越语言的界限</text>
+    </view>
+  </view>
+
+  <!-- 宠物信息卡片 -->
+  <view class="pet-info-card">
+    <view class="info-item">
+      <text class="label">宠物名字</text>
+      <input 
+        class="info-input" 
+        value="{{petName}}" 
+        bindinput="onPetNameInput" 
+        placeholder="给宝贝起个名字"
+        placeholder-class="placeholder"
+      />
+    </view>
+    
+    <view class="info-item">
+      <text class="label">宠物类型</text>
+      <picker mode="selector" range="{{speciesOptions}}" value="{{speciesIndex}}" bindchange="onSpeciesChange">
+        <view class="info-picker">
+          <text>{{speciesOptions[speciesIndex]}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 对话记录 -->
+  <scroll-view 
+    class="conversation-history" 
+    scroll-y="true" 
+    scroll-into-view="{{scrollToView}}"
+    scroll-with-animation="true"
+  >
+    <view wx:if="{{conversationHistory.length === 0}}" class="empty-state">
+      <text class="empty-icon">💬</text>
+      <text class="empty-text">开始你们的第一次对话吧</text>
+    </view>
+    
+    <view 
+      wx:for="{{conversationHistory}}" 
+      wx:key="index" 
+      id="msg-{{index}}" 
+      class="message-bubble {{item.type}}"
+    >
+      <view class="bubble-header">
+        <text class="speaker-name">{{item.speaker}}</text>
+        <text class="message-time">{{item.timestamp}}</text>
+      </view>
+      
+      <view class="bubble-content">
+        <text class="message-text">{{item.content}}</text>
+      </view>
+      
+      <view wx:if="{{item.details}}" class="bubble-details">
+        <text class="details-label">💡 </text>
+        <text class="details-text">{{item.details}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 录音控制面板 -->
+  <view class="control-panel">
+    <view class="control-container">
+      <!-- 人类录音按钮 -->
+      <view 
+        class="record-btn human-btn {{humanRecording ? 'recording' : ''}}" 
+        bindtouchstart="startHumanRecord" 
+        bindtouchend="stopHumanRecord"
+      >
+        <view class="btn-icon-wrapper">
+          <text class="btn-icon">👤</text>
+        </view>
+        <view class="btn-text-wrapper">
+          <text class="btn-title">{{humanRecording ? '松开发送' : '对宠物说'}}</text>
+          <text class="btn-subtitle">按住录音</text>
+        </view>
+      </view>
+
+      <!-- 宠物录音按钮 -->
+      <view 
+        class="record-btn pet-btn {{petRecording ? 'recording' : ''}}" 
+        bindtouchstart="startPetRecord" 
+        bindtouchend="stopPetRecord"
+      >
+        <view class="btn-icon-wrapper">
+          <text class="btn-icon">🐾</text>
+        </view>
+        <view class="btn-text-wrapper">
+          <text class="btn-title">{{petRecording ? '松开翻译' : '听TA说'}}</text>
+          <text class="btn-subtitle">按住录音</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载遮罩 -->
+  <view wx:if="{{isTranslating}}" class="loading-mask">
+    <view class="loading-box">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">正在翻译中...</text>
+    </view>
+  </view>
+</view>
