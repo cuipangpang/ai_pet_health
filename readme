@@ -1,1 +1,4 @@
-
+1. 运行server_7b.py开启视觉+文本后端
+2. 注册ngrok 复制密钥后开启视觉+文本内网穿透ngrok http xxxx 复制网址粘贴到前端
+3. 运行audio_server.py开启音频后端
+4. 再注册一个ngrok 复制密钥后开启音频内网穿透ngrok http 8001 复制网址粘贴到前端
